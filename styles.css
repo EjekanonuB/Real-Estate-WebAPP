@@ -223,7 +223,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .main-nav a[aria-current="page"] { color: var(--accent); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .hero-actions .button-outline { border-color: rgba(255,255,255,.55); }
-.platform-promo { min-height: 390px; padding: 74px 11%; display: flex; align-items: center; justify-content: space-between; gap: 40px; background: #eeeee7; }
+.pricing-section { padding-top: 95px; padding-bottom: 100px; }
+.pricing-section .section-heading { margin-bottom: 34px; }
+.public-plan-options article { min-height: 155px; padding: 22px; background: var(--paper); }
+.public-plan-options h3 { margin: 0 0 14px; font-family: var(--serif); font-size: 24px; font-weight: 400; }
+.public-plan-options .plan-price { color: var(--ink); font-family: var(--serif); font-size: 22px; }
+.public-plan-options .plan-limit { min-height: 16px; }
+.public-plan-options .text-button { display: inline-block; margin-top: 12px; }
+.pricing-note { margin: 17px 0 0; color: var(--muted); font-size: 10px; }
+.account-pricing { width: 100%; background: #eeeee7; }
+.account-pricing .section-shell { padding-top: 0; padding-bottom: 0; }
 .promo-copy { max-width: 650px; }
 .promo-copy h2, .page-hero h1, .account-intro h1 { margin: 0; font-family: var(--serif); font-size: clamp(42px, 5vw, 64px); font-weight: 400; letter-spacing: -.035em; line-height: 1.06; }
 .promo-copy h2 em, .page-hero h1 em, .account-intro h1 em, .contact-card h2 em, .contact-notice h2 em, .about-platform h2 em { color: #788071; }
@@ -364,7 +373,9 @@ html[data-theme="dark"] .favorite-button, html[data-theme="dark"] .card-badge { 
   .main-nav.is-open { display: flex; }
   .main-nav a { padding: 13px 0; border-bottom: 1px solid var(--line); }
   .header-actions { margin-left: auto; }
-  .account-page { grid-template-columns: minmax(210px, .7fr) minmax(360px, 1.3fr); gap: 4%; }
+  .account-page { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .account-intro { position: static; padding-top: 0; }
+  .account-intro h1 { font-size: clamp(48px, 7vw, 72px); }
   .discover-search { gap: 17px; }
   .site-footer { grid-template-columns: 1fr 1.5fr; }
   .site-footer .social-links { justify-self: end; }
@@ -393,6 +404,7 @@ html[data-theme="dark"] .favorite-button, html[data-theme="dark"] .card-badge { 
   .discover-search .search-button { grid-column: 1 / -1; }
   .value-grid { grid-template-columns: 1fr; gap: 24px; }
   .about-platform { padding-top: 70px; padding-bottom: 75px; }
+  .pricing-section { padding-top: 70px; padding-bottom: 74px; }
   .about-places { padding-top: 0; }
   .contact-layout { padding-top: 63px; padding-bottom: 66px; grid-template-columns: 1fr; gap: 42px; }
   .contact-notice { padding-bottom: 75px; }

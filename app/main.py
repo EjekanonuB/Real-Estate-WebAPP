@@ -243,6 +243,19 @@ def health_check(db: Session = Depends(get_db)):
     return {"status": "ok"}
 
 
+@app.get("/api/billing/plans")
+def list_billing_plans():
+    return [
+        {
+            "key": plan,
+            "name": plan.title(),
+            "price_eur_monthly": int(PLAN_PRICES[plan]),
+            "active_listing_limit": PLAN_LIMITS[plan],
+        }
+        for plan in ("free", "pro", "agency")
+    ]
+
+
 def current_account(request: Request, db: Session) -> Account:
     account_id = request.session.get("account_id")
     if not isinstance(account_id, int):
@@ -602,19 +615,6 @@ def logout_account(request: Request):
 @app.get("/api/accounts/me", response_model=AccountResponse)
 def get_current_account(request: Request, db: Session = Depends(get_db)):
     return _account_response(current_account(request, db))
-
-
-@app.get("/api/billing/plans")
-def list_billing_plans():
-    return [
-        {
-            "key": plan,
-            "name": plan.title(),
-            "price_eur_monthly": int(PLAN_PRICES[plan]),
-            "active_listing_limit": PLAN_LIMITS[plan],
-        }
-        for plan in ("free", "pro", "agency")
-    ]
 
 
 @app.post("/api/billing/checkout")

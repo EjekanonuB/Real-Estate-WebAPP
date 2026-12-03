@@ -6,6 +6,48 @@ function formatPrice(price, currency) {
   }).format(Number(price));
 }
 
+function initPlanCatalog() {
+  const catalogs = document.querySelectorAll("[data-plan-catalog]");
+  if (!catalogs.length) return;
+  fetch("/api/billing/plans", { headers: { Accept: "application/json" } })
+    .then(responseMessage)
+    .then((plans) => {
+      catalogs.forEach((catalog) => {
+        plans.forEach((plan) => {
+          const card = catalog.querySelector(`[data-plan-card="${plan.key}"]`);
+          if (!card) return;
+          const priceText = plan.price_eur_monthly === 0
+            ? "€0 / month"
+            : `€${plan.price_eur_monthly} / month`;
+          card.querySelector(".plan-price").textContent = priceText;
+          const dashboardPrice = document.querySelector(
+            `.billing-panel [data-plan="${plan.key}"]`,
+          );
+          if (dashboardPrice) {
+            dashboardPrice.closest("article").querySelector("p").textContent = priceText;
+          }
+          card.querySelector(".plan-limit").textContent =
+            plan.active_listing_limit === null
+              ? "Unlimited active listings"
+              : `${plan.active_listing_limit} active listings`;
+          const dashboardAllowance = document.querySelector(
+            `.billing-panel [data-plan="${plan.key}"]`,
+          );
+          if (dashboardAllowance) {
+            dashboardAllowance.closest("article").querySelectorAll("p")[1].textContent =
+              card.querySelector(".plan-limit").textContent;
+          }
+        });
+      });
+    })
+    .catch((error) => {
+      console.error("Could not sync subscription plan details", error);
+      catalogs.forEach((catalog) => {
+        catalog.setAttribute("aria-label", "Subscription plans; showing saved pricing details");
+      });
+    });
+}
+
 function getFavorites() {
   try {
     const stored = JSON.parse(localStorage.getItem("janora-favourites") || "[]");
@@ -577,7 +619,7 @@ function initAccount() {
     listingForm.elements.property_id.value = "";
     editingImageUrl = "";
     document.querySelector("#listing-form-title").textContent = "Add a property";
-    document.querySelector("#save-listing-button").innerHTML = "Publish listing <span aria-hidden='true'>↗</span>";
+    document.querySelector("#save-listing-button").innerHTML = "Submit for review <span aria-hidden='true'>↗</span>";
     document.querySelector("#cancel-edit").hidden = true;
     document.querySelector("#image-hint").textContent = "Choose a clear, representative photo.";
   }
@@ -869,5 +911,6 @@ function initAccount() {
 document.querySelectorAll(".js-year").forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
+initPlanCatalog();
 initPropertySearch();
 initAccount();
