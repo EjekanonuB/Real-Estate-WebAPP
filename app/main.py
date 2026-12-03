@@ -17,9 +17,9 @@ from app.schemas import InquiryCreate, PropertyResponse
 
 STATIC_DIR = Path(__file__).parent / "static"
 DATABASE_URL_IS_SQLITE = os.getenv(
-    "DATABASE_URL", "sqlite:///./velora.db"
+    "DATABASE_URL", "sqlite:///./janora.db"
 ).startswith("sqlite")
-app = FastAPI(title="Velora Real Estate", docs_url=None, redoc_url=None)
+app = FastAPI(title="Janora Real Estate", docs_url=None, redoc_url=None)
 
 allowed_hosts = [
     host.strip()
@@ -63,11 +63,9 @@ async def add_security_headers(request, call_next):
 def initialize_database():
     if DATABASE_URL_IS_SQLITE:
         Base.metadata.create_all(bind=engine)
-    seed_enabled = os.getenv("SEED_DEMO_DATA", DATABASE_URL_IS_SQLITE).lower() in {
-        "1",
-        "true",
-        "yes",
-    }
+    seed_enabled = os.getenv(
+        "SEED_DEMO_DATA", "true" if DATABASE_URL_IS_SQLITE else "false"
+    ).lower() in {"1", "true", "yes"}
     if seed_enabled:
         with SessionLocal() as db:
             if db.query(Property.id).first() is None:
@@ -232,6 +230,11 @@ def create_inquiry(payload: InquiryCreate, db: Session = Depends(get_db)):
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/styles.css", include_in_schema=False)
+def stylesheet():
+    return FileResponse(STATIC_DIR / "styles.css", media_type="text/css")
 
 
 @app.get("/", include_in_schema=False)

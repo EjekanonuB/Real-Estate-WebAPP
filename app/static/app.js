@@ -36,7 +36,7 @@ function propertyCard(property) {
 
   const badge = document.createElement("span");
   badge.className = "card-badge";
-  badge.textContent = property.featured ? "Velora edit" : property.property_type;
+  badge.textContent = property.featured ? "Janora edit" : property.property_type;
   imageWrap.append(badge);
 
   const favorite = document.createElement("button");
@@ -90,7 +90,7 @@ function escapeHtml(value) {
 
 function getFavorites() {
   try {
-    const stored = JSON.parse(localStorage.getItem("velora-favourites") || "[]");
+    const stored = JSON.parse(localStorage.getItem("janora-favourites") || "[]");
     return Array.isArray(stored) ? stored : [];
   } catch {
     return [];
@@ -101,7 +101,7 @@ function toggleFavorite(slug, button) {
   const favorites = getFavorites();
   const isSaved = favorites.includes(slug);
   const next = isSaved ? favorites.filter((item) => item !== slug) : [...favorites, slug];
-  localStorage.setItem("velora-favourites", JSON.stringify(next));
+  localStorage.setItem("janora-favourites", JSON.stringify(next));
   button.setAttribute("aria-pressed", String(!isSaved));
   button.setAttribute("aria-label", `${isSaved ? "Save" : "Remove"} this home ${isSaved ? "to" : "from"} favourites`);
   button.innerHTML = isSaved ? "♡" : "♥";

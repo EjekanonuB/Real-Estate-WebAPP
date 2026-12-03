@@ -1,4 +1,4 @@
-# Velora Real Estate
+# Janora Real Estate
 
 A responsive European property-discovery site with a FastAPI API and a relational database. PostgreSQL is the production database; SQLite is used automatically for local development.
 
@@ -12,14 +12,14 @@ $env:SEED_DEMO_DATA = "true"
 uvicorn app.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Demo listings are seeded into the local SQLite database. The database file is `velora.db`.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Demo listings are seeded into the local SQLite database. The database file is `janora.db`.
 
 ## PostgreSQL
 
 Create a PostgreSQL database and application role, then set the connection string and allowed hostnames before running migrations:
 
 ```powershell
-$env:DATABASE_URL = "postgresql+psycopg://velora_app:YOUR_PASSWORD@localhost:5432/velora"
+$env:DATABASE_URL = "postgresql+psycopg://janora_app:YOUR_PASSWORD@localhost:5432/janora"
 $env:ALLOWED_HOSTS = "your-domain.eu,www.your-domain.eu"
 alembic upgrade head
 uvicorn app.main:app --host 0.0.0.0 --port 8000
