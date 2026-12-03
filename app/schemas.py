@@ -40,6 +40,14 @@ class AccountResponse(BaseModel):
     phone: str | None
 
 
+class InquiryCreate(BaseModel):
+    property_id: int = Field(gt=0)
+    full_name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    message: str = Field(min_length=10, max_length=2000)
+    consent_to_contact: bool
+
+
 class PropertyResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
