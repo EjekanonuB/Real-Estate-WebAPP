@@ -3,4 +3,5 @@
 __pycache__/
 *.py[cod]
 *.db
+media/
 .pytest_cache/
