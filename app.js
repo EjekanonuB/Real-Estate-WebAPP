@@ -1,5 +1,6 @@
 function formatPrice(price, currency) {
-  return new Intl.NumberFormat("en-GB", {
+  const locale = currency === "NGN" ? "en-NG" : "en-GB";
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,

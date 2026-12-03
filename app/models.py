@@ -72,7 +72,7 @@ class Property(Base):
         String(20), nullable=False, default="published", server_default="published"
     )
     price = Column(Numeric(12, 2), nullable=False)
-    currency = Column(String(3), nullable=False, default="EUR")
+    currency = Column(String(3), nullable=False, default="NGN")
     bedrooms = Column(Integer, nullable=False, default=0)
     bathrooms = Column(Integer, nullable=False, default=1)
     area_sqm = Column(Numeric(8, 2), nullable=False)

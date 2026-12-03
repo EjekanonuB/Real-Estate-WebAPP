@@ -129,7 +129,7 @@ class PropertyInput(BaseModel):
     property_type: str = Field(min_length=2, max_length=40)
     status: Literal["sale", "rent"]
     price: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
-    currency: str = Field(default="EUR", pattern=r"^[A-Z]{3}$")
+    currency: str = Field(default="NGN", pattern=r"^[A-Z]{3}$")
     bedrooms: int = Field(ge=0, le=50)
     bathrooms: int = Field(ge=1, le=50)
     area_sqm: Decimal = Field(gt=0, max_digits=8, decimal_places=2)

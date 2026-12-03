@@ -1,6 +1,6 @@
 # Janora Real Estate
 
-Janora is a five-page property marketplace for European home seekers and the agents, realtors and landlords who list homes. The MVP includes public search, property enquiries, image uploads, verified accounts, subscription billing and moderated listings.
+Janora is a five-page property marketplace for Nigerian home seekers and the agents, realtors and landlords who list homes. The MVP includes public search, property enquiries, image uploads, verified accounts, subscription billing and moderated listings.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Configure SMTP settings in `.env` to receive verification and recovery emails, and set `ADMIN_EMAILS` to an address you control before registering the moderator account. Configure Stripe keys and EUR recurring Price IDs to enable paid checkout; leave them empty to keep paid plans disabled. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). SQLite migrations run automatically in development and demo properties are seeded on an empty local database. Files in `index.html`, `discover.html`, `about.html`, `contact.html`, and `register.html` are served as five separate pages. The public CSS and JavaScript are served from explicit routes; the application does not expose the project root as a static directory.
+Configure SMTP settings in `.env` to receive verification and recovery emails, and set `ADMIN_EMAILS` to an address you control before registering the moderator account. Property listings default to Nigerian Naira (NGN); individual listings can use another supported currency. Configure Stripe keys and EUR recurring Price IDs to enable paid checkout; leave them empty to keep paid plans disabled. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). SQLite migrations run automatically in development and demo properties are seeded on an empty local database. Files in `index.html`, `discover.html`, `about.html`, `contact.html`, and `register.html` are served as five separate pages. The public CSS and JavaScript are served from explicit routes; the application does not expose the project root as a static directory.
 
 Run the focused billing, account-security, and moderation integration test with `python -m pip install -r requirements-dev.txt` followed by `python -m unittest discover -s tests`.
 
@@ -50,13 +50,13 @@ Required deployment settings:
 APP_ENV=production
 SESSION_SECRET=<long-random-secret>
 SESSION_COOKIE_SECURE=true
-PUBLIC_BASE_URL=https://your-domain.eu
-ADMIN_EMAILS=moderator@your-domain.eu
+PUBLIC_BASE_URL=https://your-domain.ng
+ADMIN_EMAILS=moderator@your-domain.ng
 SMTP_HOST=<provider-host>
 SMTP_PORT=587
 SMTP_USERNAME=<provider-user>
 SMTP_PASSWORD=<provider-secret>
-SMTP_FROM=Janora <no-reply@your-domain.eu>
+SMTP_FROM=Janora <no-reply@your-domain.ng>
 STRIPE_SECRET_KEY=<Stripe-secret>
 STRIPE_WEBHOOK_SECRET=<Stripe-webhook-signing-secret>
 STRIPE_PRICE_PRO=<EUR-29-monthly-price-id>
@@ -71,7 +71,7 @@ Create a PostgreSQL database and least-privilege application role. Configure sec
 
 ```powershell
 $env:DATABASE_URL = "postgresql+psycopg://janora_app:YOUR_PASSWORD@localhost:5432/janora"
-$env:ALLOWED_HOSTS = "your-domain.eu,www.your-domain.eu"
+$env:ALLOWED_HOSTS = "your-domain.ng,www.your-domain.ng"
 $env:APP_ENV = "production"
 $env:SESSION_SECRET = "a-long-cryptographically-random-secret"
 $env:SESSION_COOKIE_SECURE = "true"

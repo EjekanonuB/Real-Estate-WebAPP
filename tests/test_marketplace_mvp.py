@@ -60,13 +60,13 @@ def register_verified(client, email, role="agent"):
 def listing_payload(title):
     return {
         "title": title,
-        "city": "Lisbon",
-        "country": "Portugal",
-        "neighborhood": "Alfama",
+        "city": "Jos",
+        "country": "Nigeria",
+        "neighborhood": "Rayfield",
         "property_type": "Apartment",
         "status": "rent",
         "price": "1400",
-        "currency": "EUR",
+        "currency": "NGN",
         "bedrooms": 2,
         "bathrooms": 1,
         "area_sqm": "78",
@@ -133,7 +133,7 @@ class MarketplaceMvpTests(unittest.TestCase):
             for number in range(3):
                 response = owner.post(
                     "/api/my/properties",
-                    json=listing_payload(f"Lisbon rental home {number}"),
+                    json=listing_payload(f"Jos rental home {number}"),
                 )
                 self.assertEqual(response.status_code, 201, response.text)
                 self.assertEqual(response.json()["publication_status"], "pending_review")
@@ -141,7 +141,7 @@ class MarketplaceMvpTests(unittest.TestCase):
             self.assertEqual(
                 owner.post(
                     "/api/my/properties",
-                    json=listing_payload("Fourth Lisbon rental home"),
+                    json=listing_payload("Fourth Jos rental home"),
                 ).status_code,
                 403,
             )
@@ -266,7 +266,7 @@ class MarketplaceMvpTests(unittest.TestCase):
             self.assertEqual(
                 owner.post(
                     "/api/my/properties",
-                    json=listing_payload("Fourth Lisbon rental home"),
+                    json=listing_payload("Fourth Jos rental home"),
                 ).status_code,
                 201,
             )
@@ -295,7 +295,7 @@ class MarketplaceMvpTests(unittest.TestCase):
             self.assertEqual(
                 owner.post(
                     "/api/my/properties",
-                    json=listing_payload("Fifth Lisbon rental home"),
+                    json=listing_payload("Fifth Jos rental home"),
                 ).status_code,
                 403,
             )
@@ -354,34 +354,34 @@ class MarketplaceMvpTests(unittest.TestCase):
     def test_public_property_search_filters(self):
         properties = [
             main.Property(
-                slug="search-lisbon-flat",
-                title="Sunny Lisbon apartment",
-                city="Lisbon",
-                country="Portugal",
-                neighborhood="Alfama",
+                slug="search-jos-flat",
+                title="Sunny Jos apartment",
+                city="Jos",
+                country="Nigeria",
+                neighborhood="Rayfield",
                 property_type="Apartment",
                 status="sale",
                 publication_status="published",
                 price="250000",
-                currency="EUR",
+                currency="NGN",
                 bedrooms=2,
                 bathrooms=1,
                 area_sqm="80",
                 image_url="/media/" + "a" * 32 + ".png",
-                description="A bright apartment with original stone details.",
+                description="A bright apartment with locally quarried stone details.",
                 featured=False,
             ),
             main.Property(
-                slug="search-berlin-house",
+                slug="search-abuja-house",
                 title="Family home",
-                city="Berlin",
-                country="Germany",
-                neighborhood="Mitte",
+                city="Abuja",
+                country="Nigeria",
+                neighborhood="Maitama",
                 property_type="House",
                 status="sale",
                 publication_status="published",
                 price="450000",
-                currency="DKK",
+                currency="USD",
                 bedrooms=4,
                 bathrooms=2,
                 area_sqm="140",
@@ -398,8 +398,8 @@ class MarketplaceMvpTests(unittest.TestCase):
             response = client.get(
                 "/api/properties",
                 params={
-                    "city": "lisbon",
-                    "currency": "EUR",
+                    "city": "jos",
+                    "currency": "NGN",
                     "min_price": "200000",
                     "max_price": "300000",
                     "min_bedrooms": "2",
@@ -407,18 +407,18 @@ class MarketplaceMvpTests(unittest.TestCase):
                 },
             )
             self.assertEqual(response.status_code, 200, response.text)
-            self.assertEqual([item["slug"] for item in response.json()], ["search-lisbon-flat"])
+            self.assertEqual([item["slug"] for item in response.json()], ["search-jos-flat"])
             self.assertEqual(
                 [item["slug"] for item in client.get(
                     "/api/properties",
-                    params={"property_ref": "search-berlin-house", "currency": "DKK"},
+                    params={"property_ref": "search-abuja-house", "currency": "USD"},
                 ).json()],
-                ["search-berlin-house"],
+                ["search-abuja-house"],
             )
             self.assertEqual(
                 client.get(
                     "/api/properties",
-                    params={"property_ref": "search-berlin-house", "currency": "EUR"},
+                    params={"property_ref": "search-abuja-house", "currency": "NGN"},
                 ).json(),
                 [],
             )
@@ -426,7 +426,7 @@ class MarketplaceMvpTests(unittest.TestCase):
                 client.get(
                     "/api/properties",
                     params={
-                        "currency": "EUR",
+                        "currency": "NGN",
                         "min_price": "500000",
                         "max_price": "100000",
                     },
