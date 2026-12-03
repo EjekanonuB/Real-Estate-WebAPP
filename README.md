@@ -18,7 +18,9 @@ Run the focused billing, account-security, and moderation integration test with 
 
 ## Marketplace features
 
-- Discover available homes by city, property type and sale/rental status.
+- Discover available homes by city, property type, sale/rental status, budget, bedroom count, keywords or property reference.
+- Browse homes by property type, save searches on the current device, and compare up to three properties side by side.
+- Save favourite properties in the current browser.
 - Register or sign in as an agent, realtor or landlord after verifying their email.
 - Upload JPEG, PNG or WebP listing photos (8 MB maximum).
 - Create, edit and archive owned property listings; new and edited listings enter the moderation queue before becoming public.
@@ -82,7 +84,7 @@ PostgreSQL schema upgrades are explicit; apply Alembic migrations before deployi
 ## API
 
 - `GET /api/health`
-- `GET /api/properties` — filters: `city`, `property_type`, `status` (`sale`/`rent`), `max_price`.
+- `GET /api/properties` — filters: `city`, `property_type`, `status` (`sale`/`rent`), `currency`, `min_price`, `max_price`, `min_bedrooms`, `keyword`, and `property_ref`.
 - `GET /api/properties/{slug}`
 - `POST /api/inquiries`
 - `POST /api/accounts/register`, `POST /api/accounts/login`, `POST /api/accounts/logout`, `GET /api/accounts/me`

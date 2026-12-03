@@ -73,6 +73,114 @@ function setFavorite(slug, button) {
   button.textContent = isSaved ? "♡" : "♥";
 }
 
+const comparedProperties = new Map();
+
+function renderComparisonTray() {
+  const tray = document.querySelector("#compare-tray");
+  if (!tray) return;
+  const properties = [...comparedProperties.values()];
+  tray.hidden = properties.length === 0;
+  const summary = document.querySelector("#compare-summary");
+  const openButton = document.querySelector("#open-compare");
+  if (summary) {
+    summary.textContent = `${properties.length} of 3 homes selected`;
+  }
+  if (openButton) openButton.disabled = properties.length < 2;
+  const selected = document.querySelector("#compare-selected");
+  if (selected) {
+    selected.replaceChildren();
+    properties.forEach((property) => {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "compare-chip";
+      remove.textContent = `${property.title} ×`;
+      remove.setAttribute("aria-label", `Remove ${property.title} from comparison`);
+      remove.addEventListener("click", () => {
+        comparedProperties.delete(property.id);
+        renderComparisonTray();
+        syncComparisonButtons();
+      });
+      selected.append(remove);
+    });
+  }
+}
+
+function syncComparisonButtons() {
+  document.querySelectorAll(".compare-button").forEach((button) => {
+    const propertyId = Number(button.dataset.propertyId);
+    const isSelected = comparedProperties.has(propertyId);
+    button.setAttribute("aria-pressed", String(isSelected));
+    button.textContent = isSelected ? "Added to compare" : "Compare";
+  });
+}
+
+function toggleComparison(property, button) {
+  const feedback = document.querySelector("#compare-feedback");
+  if (comparedProperties.has(property.id)) {
+    comparedProperties.delete(property.id);
+    if (feedback) feedback.textContent = "";
+  } else if (comparedProperties.size >= 3) {
+    if (feedback) feedback.textContent = "Compare up to three homes at a time.";
+    return;
+  } else {
+    comparedProperties.set(property.id, property);
+    if (feedback) feedback.textContent = "";
+  }
+  button.setAttribute("aria-pressed", String(comparedProperties.has(property.id)));
+  button.textContent = comparedProperties.has(property.id) ? "Added to compare" : "Compare";
+  renderComparisonTray();
+}
+
+function openComparison() {
+  const properties = [...comparedProperties.values()];
+  if (properties.length < 2) return;
+  const table = document.querySelector("#compare-table");
+  const dialog = document.querySelector("#compare-dialog");
+  if (!table || !dialog) return;
+  const comparisonRows = [
+    ["Location", (property) => `${property.neighborhood}, ${property.city}`],
+    ["Listing", (property) => property.status === "rent" ? "For rent" : "For sale"],
+    ["Type", (property) => property.property_type],
+    ["Price", (property) => formatPrice(property.price, property.currency)],
+    ["Bedrooms", (property) => String(property.bedrooms)],
+    ["Bathrooms", (property) => String(property.bathrooms)],
+    ["Area", (property) => `${property.area_sqm} m²`],
+  ];
+  const comparisonTable = document.createElement("table");
+  comparisonTable.className = "comparison-table";
+  const head = document.createElement("thead");
+  const headingRow = document.createElement("tr");
+  const featureHeading = document.createElement("th");
+  featureHeading.scope = "col";
+  featureHeading.textContent = "Details";
+  headingRow.append(featureHeading);
+  properties.forEach((property) => {
+    const heading = document.createElement("th");
+    heading.scope = "col";
+    heading.textContent = property.title;
+    headingRow.append(heading);
+  });
+  head.append(headingRow);
+  comparisonTable.append(head);
+  const body = document.createElement("tbody");
+  comparisonRows.forEach(([label, valueFor]) => {
+    const row = document.createElement("tr");
+    const rowHeading = document.createElement("th");
+    rowHeading.scope = "row";
+    rowHeading.textContent = label;
+    row.append(rowHeading);
+    properties.forEach((property) => {
+      const cell = document.createElement("td");
+      cell.textContent = valueFor(property);
+      row.append(cell);
+    });
+    body.append(row);
+  });
+  comparisonTable.append(body);
+  table.replaceChildren(comparisonTable);
+  dialog.showModal();
+}
+
 function openInquiry(property) {
   const dialog = document.querySelector("#inquiry-dialog");
   if (!dialog) return;
@@ -133,7 +241,7 @@ function propertyCard(property) {
 
   const badge = document.createElement("span");
   badge.className = "card-badge";
-  badge.textContent = property.status === "rent" ? "For rent" : "For sale";
+  badge.textContent = `${property.featured ? "Featured · " : ""}${property.status === "rent" ? "For rent" : "For sale"}`;
   imageWrap.append(badge);
 
   const favorite = document.createElement("button");
@@ -189,7 +297,14 @@ function propertyCard(property) {
   enquire.type = "button";
   enquire.textContent = "Enquire ↗";
   enquire.addEventListener("click", () => openInquiry(property));
-  actions.append(view, enquire);
+  const compare = document.createElement("button");
+  compare.className = "card-contact compare-button";
+  compare.type = "button";
+  compare.dataset.propertyId = property.id;
+  compare.setAttribute("aria-pressed", String(comparedProperties.has(property.id)));
+  compare.textContent = comparedProperties.has(property.id) ? "Added to compare" : "Compare";
+  compare.addEventListener("click", () => toggleComparison(property, compare));
+  actions.append(view, enquire, compare);
   card.append(actions);
   return card;
 }
@@ -206,19 +321,123 @@ function initPropertySearch() {
   const emptyState = document.querySelector("#empty-state");
   const errorState = document.querySelector("#error-state");
   const resultsCount = document.querySelector("#results-count");
+  const searchFeedback = document.querySelector("#search-feedback");
+  const filterFields = {
+    city: city,
+    property_type: type,
+    status,
+    currency: document.querySelector("#currency-filter"),
+    min_bedrooms: document.querySelector("#bedrooms-filter"),
+    keyword: document.querySelector("#keyword-filter"),
+    property_ref: document.querySelector("#reference-filter"),
+    min_price: document.querySelector("#min-price-filter"),
+    max_price: document.querySelector("#max-price-filter"),
+  };
   const params = new URLSearchParams(window.location.search);
-  if (city && params.has("city")) city.value = params.get("city");
-  if (status && params.has("status")) status.value = params.get("status");
+  Object.entries(filterFields).forEach(([key, field]) => {
+    if (field && params.has(key)) field.value = params.get(key);
+  });
+
+  function currentSearch() {
+    const search = new URLSearchParams();
+    Object.entries(filterFields).forEach(([key, field]) => {
+      const value = field?.value?.trim();
+      if (value) search.set(key, value);
+    });
+    return search;
+  }
+
+  function updateSearchUrl(search) {
+    const query = search.toString();
+    history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  }
+
+  function savedSearches() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("janora-saved-searches") || "[]");
+      return Array.isArray(saved)
+        ? saved.filter((item) => item && typeof item.query === "string" && typeof item.label === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function searchLabel(search) {
+    const parts = [];
+    if (search.get("city")) parts.push(search.get("city"));
+    if (search.get("property_type")) parts.push(search.get("property_type"));
+    if (search.get("status")) parts.push(search.get("status") === "sale" ? "For sale" : "For rent");
+    if (search.get("min_bedrooms")) parts.push(`${search.get("min_bedrooms")}+ bedrooms`);
+    if (search.get("min_price") || search.get("max_price")) {
+      parts.push(
+        `Budget ${search.get("min_price") || "any"}–${search.get("max_price") || "any"} ${search.get("currency") || ""}`.trim(),
+      );
+    }
+    if (search.get("keyword")) parts.push(`“${search.get("keyword")}”`);
+    if (search.get("property_ref")) parts.push(`Ref ${search.get("property_ref")}`);
+    return parts.join(" · ") || "All homes";
+  }
+
+  function renderSavedSearches() {
+    const list = document.querySelector("#saved-searches");
+    if (!list) return;
+    list.replaceChildren();
+    const saved = savedSearches();
+    if (!saved.length) {
+      const empty = document.createElement("p");
+      empty.className = "saved-search-empty";
+      empty.textContent = "No saved searches on this device yet.";
+      list.append(empty);
+      return;
+    }
+    saved.forEach((item, index) => {
+      const entry = document.createElement("div");
+      entry.className = "saved-search-item";
+      const reopen = document.createElement("button");
+      reopen.type = "button";
+      reopen.className = "saved-search-open";
+      reopen.textContent = item.label;
+      reopen.addEventListener("click", () => {
+        const savedParams = new URLSearchParams(item.query);
+        Object.entries(filterFields).forEach(([key, field]) => {
+          if (field) field.value = savedParams.get(key) || "";
+        });
+        loadProperties();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "saved-search-remove";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove saved search: ${item.label}`);
+      remove.addEventListener("click", () => {
+        try {
+          const updated = savedSearches().filter((_, savedIndex) => savedIndex !== index);
+          localStorage.setItem("janora-saved-searches", JSON.stringify(updated));
+          renderSavedSearches();
+        } catch {
+          setFeedback(
+            document.querySelector("#saved-search-feedback"),
+            "Your browser could not update saved searches. Check its storage settings.",
+            true,
+          );
+        }
+      });
+      entry.append(reopen, remove);
+      list.append(entry);
+    });
+  }
 
   async function loadProperties() {
+    setFeedback(searchFeedback, "");
     grid.hidden = false;
     grid.setAttribute("aria-busy", "true");
     emptyState && (emptyState.hidden = true);
     errorState && (errorState.hidden = true);
     const search = new URLSearchParams();
-    if (city?.value) search.set("city", city.value);
-    if (type?.value) search.set("property_type", type.value);
-    if (status?.value) search.set("status", status.value);
+    const appliedFilters = currentSearch();
+    appliedFilters.forEach((value, key) => search.set(key, value));
+    updateSearchUrl(search);
     if (clearButton) clearButton.hidden = search.size === 0;
     grid.replaceChildren(
       ...Array.from({ length: 3 }, () => {
@@ -232,10 +451,10 @@ function initPropertySearch() {
       const response = await fetch(`/api/properties${search.size ? `?${search}` : ""}`, {
         headers: { Accept: "application/json" },
       });
-      if (!response.ok) throw new Error("We couldn’t load the property collection.");
-      const properties = await response.json();
+      const properties = await responseMessage(response);
       window.janoraProperties = properties;
       grid.replaceChildren(...properties.map(propertyCard));
+      syncComparisonButtons();
       grid.hidden = properties.length === 0;
       if (emptyState) emptyState.hidden = properties.length !== 0;
       if (resultsCount) {
@@ -244,31 +463,102 @@ function initPropertySearch() {
     } catch (error) {
       console.error("Could not load property listings", error);
       grid.hidden = true;
-      if (errorState) errorState.hidden = false;
+      if (errorState) {
+        errorState.hidden = false;
+        const message = errorState.querySelector("p");
+        if (message) message.textContent = error.message;
+      }
       if (resultsCount) resultsCount.textContent = "Collection temporarily unavailable";
+      setFeedback(searchFeedback, error.message, true);
     } finally {
       grid.setAttribute("aria-busy", "false");
     }
   }
 
+  function validateSearch(search) {
+    if ((search.has("min_price") || search.has("max_price")) && !search.has("currency")) {
+      setFeedback(searchFeedback, "Choose a price currency to apply a budget filter.", true);
+      return false;
+    }
+    if (
+      search.has("min_price") &&
+      search.has("max_price") &&
+      Number(search.get("min_price")) > Number(search.get("max_price"))
+    ) {
+      setFeedback(searchFeedback, "Minimum price must not exceed maximum price.", true);
+      return false;
+    }
+    return true;
+  }
+
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
+    const search = currentSearch();
+    if (!validateSearch(search)) return;
     loadProperties();
     document.querySelector("#collection")?.scrollIntoView({ behavior: "smooth" });
   });
   clearButton?.addEventListener("click", () => {
-    if (city) city.value = "";
-    if (type) type.value = "";
-    if (status) status.value = "";
+    Object.values(filterFields).forEach((field) => {
+      if (field) field.value = "";
+    });
     loadProperties();
   });
   document.querySelector("#empty-reset")?.addEventListener("click", () => {
-    if (city) city.value = "";
-    if (type) type.value = "";
-    if (status) status.value = "";
+    Object.values(filterFields).forEach((field) => {
+      if (field) field.value = "";
+    });
     loadProperties();
   });
   document.querySelector("#retry-load")?.addEventListener("click", loadProperties);
+  const saveSearchButton = document.querySelector("#save-search");
+  saveSearchButton?.addEventListener("click", () => {
+    const feedback = document.querySelector("#saved-search-feedback");
+    const search = currentSearch();
+    if (!search.size) {
+      setFeedback(feedback, "Choose at least one filter before saving a search.", true);
+      return;
+    }
+    if (!validateSearch(search)) return;
+    const query = search.toString();
+    const existing = savedSearches();
+    if (existing.some((item) => item.query === query)) {
+      setFeedback(feedback, "This search is already saved.");
+      return;
+    }
+    try {
+      localStorage.setItem(
+        "janora-saved-searches",
+        JSON.stringify([...existing, { query, label: searchLabel(search) }]),
+      );
+      setFeedback(feedback, "Search saved on this device. Reopen it from Saved searches.");
+      renderSavedSearches();
+    } catch {
+      setFeedback(feedback, "Your browser could not save this search. Check its storage settings.", true);
+    }
+  });
+  document.querySelector("#saved-searches-toggle")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const list = document.querySelector("#saved-searches");
+    const isOpen = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!isOpen));
+    list.hidden = isOpen;
+    if (!isOpen) renderSavedSearches();
+  });
+  document.querySelector("#clear-compare")?.addEventListener("click", () => {
+    comparedProperties.clear();
+    const feedback = document.querySelector("#compare-feedback");
+    if (feedback) feedback.textContent = "";
+    renderComparisonTray();
+    syncComparisonButtons();
+  });
+  document.querySelector("#open-compare")?.addEventListener("click", openComparison);
+  document.querySelector("[data-close-compare]")?.addEventListener("click", () => {
+    document.querySelector("#compare-dialog")?.close();
+  });
+  document.querySelector("#compare-dialog")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  });
   document.querySelectorAll(".city-list a[data-city]").forEach((link) => {
     link.addEventListener("click", () => {
       if (city) city.value = link.dataset.city;

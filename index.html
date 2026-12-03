@@ -52,9 +52,26 @@
         <form class="search-panel" id="search-form">
           <label class="search-field"><span class="field-label">I’m looking in</span><span class="select-wrap"><select id="city-filter" aria-label="Choose a city"><option value="">All European cities</option><option>Amsterdam</option><option>Barcelona</option><option>Berlin</option><option>Copenhagen</option><option>Lisbon</option><option>Paris</option></select></span></label>
           <span class="search-divider" aria-hidden="true"></span>
+          <label class="search-field"><span class="field-label">Home type</span><span class="select-wrap"><select id="type-filter" aria-label="Choose a property type"><option value="">Any type</option><option>Apartment</option><option>House</option><option>Penthouse</option><option>Townhouse</option><option>Villa</option><option>Other</option></select></span></label>
+          <span class="search-divider" aria-hidden="true"></span>
           <label class="search-field"><span class="field-label">I’m looking to</span><span class="select-wrap"><select id="status-filter" aria-label="Choose sale or rental"><option value="">Buy or rent</option><option value="sale">Buy</option><option value="rent">Rent</option></select></span></label>
           <button class="button button-dark search-button" type="submit"><span>Find a home</span><span aria-hidden="true">↗</span></button>
         </form>
+      </section>
+
+      <section class="section-shell browse-types" aria-labelledby="browse-types-title">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span></span> Browse by type</p><h2 id="browse-types-title">Start with the <em>right kind of home.</em></h2></div>
+          <p class="section-intro">From city apartments to roomier family homes, explore the property type that suits your next move.</p>
+        </div>
+        <div class="category-grid">
+          <a href="/discover?property_type=Apartment"><span class="category-number">01</span><strong>Apartments</strong><span>Explore city living ↗</span></a>
+          <a href="/discover?property_type=House"><span class="category-number">02</span><strong>Houses</strong><span>Find more room ↗</span></a>
+          <a href="/discover?property_type=Villa"><span class="category-number">03</span><strong>Villas</strong><span>Browse distinctive homes ↗</span></a>
+          <a href="/discover?property_type=Townhouse"><span class="category-number">04</span><strong>Townhouses</strong><span>Discover urban character ↗</span></a>
+          <a href="/discover?property_type=Penthouse"><span class="category-number">05</span><strong>Penthouses</strong><span>Look up and out ↗</span></a>
+          <a href="/discover?property_type=Other"><span class="category-number">06</span><strong>Something else</strong><span>See every home type ↗</span></a>
+        </div>
       </section>
 
       <section class="collection section-shell" id="collection" aria-labelledby="collection-title">
@@ -63,6 +80,11 @@
           <p class="section-intro">Explore homes selected for their character, location and potential — or search the full collection.</p>
         </div>
         <div class="collection-toolbar"><p id="results-count" aria-live="polite">Find your next place</p><a class="text-button" href="/discover">See all homes <span aria-hidden="true">↗</span></a></div>
+        <section class="compare-tray" id="compare-tray" aria-label="Property comparison" hidden>
+          <div><p class="eyebrow"><span></span> Compare your shortlist</p><p class="compare-summary" id="compare-summary"></p><div class="compare-selected" id="compare-selected"></div></div>
+          <div class="compare-tray-actions"><button class="text-button" id="clear-compare" type="button">Clear selection</button><button class="button button-dark" id="open-compare" type="button" disabled>Compare homes <span aria-hidden="true">↗</span></button></div>
+          <p class="compare-feedback" id="compare-feedback" role="status" aria-live="polite"></p>
+        </section>
         <div class="property-grid" id="property-grid" aria-live="polite" aria-busy="true">
           <div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div>
         </div>
@@ -147,6 +169,12 @@
       <p id="detail-description"></p>
       <div class="detail-facts" id="detail-facts"></div>
       <button class="button button-dark" id="detail-enquire" type="button">Enquire about this home <span aria-hidden="true">↗</span></button>
+    </dialog>
+    <dialog class="inquiry-dialog compare-dialog" id="compare-dialog" aria-labelledby="compare-dialog-title">
+      <button class="dialog-close" type="button" data-close-compare aria-label="Close comparison">×</button>
+      <p class="eyebrow"><span></span> A clearer side-by-side view</p>
+      <h2 id="compare-dialog-title">Compare <em>homes.</em></h2>
+      <div class="compare-table-wrap" id="compare-table"></div>
     </dialog>
     <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">↑</button>
   </body>

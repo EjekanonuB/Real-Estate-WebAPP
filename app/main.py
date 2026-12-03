@@ -19,7 +19,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Uploa
 from fastapi import Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from sqlalchemy import func, text
+from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -785,20 +785,62 @@ def list_properties(
     city: str | None = Query(default=None, max_length=80),
     property_type: str | None = Query(default=None, max_length=40),
     status: str | None = Query(default=None, pattern="^(sale|rent)$"),
+    currency: str | None = Query(default=None, pattern="^[A-Z]{3}$"),
+    min_price: Decimal | None = Query(default=None, gt=0),
     max_price: Decimal | None = Query(default=None, gt=0),
+    min_bedrooms: int | None = Query(default=None, ge=0, le=50),
+    keyword: str | None = Query(default=None, max_length=120),
+    property_ref: str | None = Query(default=None, max_length=120),
     db: Session = Depends(get_db),
 ):
+    if (min_price is not None or max_price is not None) and currency is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Choose a currency when filtering by price",
+        )
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise HTTPException(
+            status_code=422,
+            detail="Minimum price must not exceed maximum price",
+        )
     query = db.query(Property).filter(Property.publication_status == "published")
     if status:
         query = query.filter(Property.status == status)
+    if currency:
+        query = query.filter(Property.currency == currency)
     if city:
         query = query.filter(func.lower(Property.city) == city.strip().lower())
     if property_type:
         query = query.filter(
             func.lower(Property.property_type) == property_type.strip().lower()
         )
-    if max_price:
+    if min_price is not None:
+        query = query.filter(Property.price >= min_price)
+    if max_price is not None:
         query = query.filter(Property.price <= max_price)
+    if min_bedrooms is not None:
+        query = query.filter(Property.bedrooms >= min_bedrooms)
+    if keyword:
+        escaped_keyword = (
+            keyword.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
+        if escaped_keyword:
+            pattern = f"%{escaped_keyword}%"
+            query = query.filter(
+                or_(
+                    Property.title.ilike(pattern, escape="\\"),
+                    Property.city.ilike(pattern, escape="\\"),
+                    Property.neighborhood.ilike(pattern, escape="\\"),
+                    Property.description.ilike(pattern, escape="\\"),
+                )
+            )
+    if property_ref:
+        reference = property_ref.strip()
+        if reference:
+            reference_filter = [func.lower(Property.slug) == reference.lower()]
+            if reference.isdecimal() and len(reference) <= 18:
+                reference_filter.append(Property.id == int(reference))
+            query = query.filter(or_(*reference_filter))
     return (
         query.order_by(Property.featured.desc(), Property.created_at.desc())
         .limit(60)

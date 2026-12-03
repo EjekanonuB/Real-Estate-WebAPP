@@ -351,6 +351,95 @@ class MarketplaceMvpTests(unittest.TestCase):
                     200,
                 )
 
+    def test_public_property_search_filters(self):
+        properties = [
+            main.Property(
+                slug="search-lisbon-flat",
+                title="Sunny Lisbon apartment",
+                city="Lisbon",
+                country="Portugal",
+                neighborhood="Alfama",
+                property_type="Apartment",
+                status="sale",
+                publication_status="published",
+                price="250000",
+                currency="EUR",
+                bedrooms=2,
+                bathrooms=1,
+                area_sqm="80",
+                image_url="/media/" + "a" * 32 + ".png",
+                description="A bright apartment with original stone details.",
+                featured=False,
+            ),
+            main.Property(
+                slug="search-berlin-house",
+                title="Family home",
+                city="Berlin",
+                country="Germany",
+                neighborhood="Mitte",
+                property_type="House",
+                status="sale",
+                publication_status="published",
+                price="450000",
+                currency="DKK",
+                bedrooms=4,
+                bathrooms=2,
+                area_sqm="140",
+                image_url="/media/" + "b" * 32 + ".png",
+                description="A spacious detached home.",
+                featured=False,
+            ),
+        ]
+        with main.SessionLocal() as db:
+            db.add_all(properties)
+            db.commit()
+
+        with TestClient(main.app) as client:
+            response = client.get(
+                "/api/properties",
+                params={
+                    "city": "lisbon",
+                    "currency": "EUR",
+                    "min_price": "200000",
+                    "max_price": "300000",
+                    "min_bedrooms": "2",
+                    "keyword": "stone",
+                },
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual([item["slug"] for item in response.json()], ["search-lisbon-flat"])
+            self.assertEqual(
+                [item["slug"] for item in client.get(
+                    "/api/properties",
+                    params={"property_ref": "search-berlin-house", "currency": "DKK"},
+                ).json()],
+                ["search-berlin-house"],
+            )
+            self.assertEqual(
+                client.get(
+                    "/api/properties",
+                    params={"property_ref": "search-berlin-house", "currency": "EUR"},
+                ).json(),
+                [],
+            )
+            self.assertEqual(
+                client.get(
+                    "/api/properties",
+                    params={
+                        "currency": "EUR",
+                        "min_price": "500000",
+                        "max_price": "100000",
+                    },
+                ).status_code,
+                422,
+            )
+            self.assertEqual(
+                client.get(
+                    "/api/properties", params={"max_price": "100000"}
+                ).status_code,
+                422,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
