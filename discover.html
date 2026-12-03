@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find homes for sale and rent across Europe with Janora.">
+    <title>Discover homes — Janora</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/site.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="topline"><span>Homes to discover. Space to grow.</span><a href="mailto:ejekanonubenjamin@hotmail.com">Talk to our team <span aria-hidden="true">↗</span></a></div>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Janora home">janora<span>.</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="/discover" aria-current="page">Discover</a><a href="/about#approach">Our approach</a><a href="/about#places">Our places</a><a href="/contact">Contact</a><a href="/about">About us</a></nav>
+      <div class="header-actions"><a class="header-cta" href="/register">List a property <span aria-hidden="true">↗</span></a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><span aria-hidden="true">◐</span><span class="theme-label">Dark</span></button></div>
+    </header>
+    <main>
+      <section class="page-hero discover-hero">
+        <p class="eyebrow"><span></span> The Janora collection</p>
+        <h1>Find a place<br>to call <em>your own.</em></h1>
+        <p>Browse homes for sale and rent from agents, realtors and landlords across Europe.</p>
+      </section>
+      <section class="section-shell discovery-section" aria-label="Search properties">
+        <form class="search-panel discover-search" id="search-form">
+          <label class="search-field"><span class="field-label">City</span><span class="select-wrap"><select id="city-filter" aria-label="Choose a city"><option value="">All cities</option><option>Amsterdam</option><option>Barcelona</option><option>Berlin</option><option>Copenhagen</option><option>Lisbon</option><option>Paris</option></select></span></label>
+          <span class="search-divider" aria-hidden="true"></span>
+          <label class="search-field"><span class="field-label">Property type</span><span class="select-wrap"><select id="type-filter" aria-label="Choose a property type"><option value="">Any type</option><option>Apartment</option><option>House</option><option>Penthouse</option><option>Townhouse</option><option>Villa</option></select></span></label>
+          <span class="search-divider search-divider-second" aria-hidden="true"></span>
+          <label class="search-field"><span class="field-label">Listing</span><span class="select-wrap"><select id="status-filter" aria-label="Choose sale or rental"><option value="">Buy or rent</option><option value="sale">For sale</option><option value="rent">For rent</option></select></span></label>
+          <button class="button button-dark search-button" type="submit"><span>Search homes</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="collection-toolbar"><p id="results-count" aria-live="polite">Loading homes…</p><button class="text-button" id="clear-filters" type="button" hidden>Clear filters <span aria-hidden="true">×</span></button></div>
+        <div class="property-grid" id="property-grid" aria-live="polite" aria-busy="true"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>
+        <div class="empty-state" id="empty-state" hidden><p class="eyebrow"><span></span> A little too specific?</p><h2>No homes found for this search.</h2><p>Try a different city or clear the filters.</p><button class="text-button" id="empty-reset" type="button">View every home <span aria-hidden="true">↗</span></button></div>
+        <div class="error-state" id="error-state" hidden role="alert"><h2>Our collection is taking a moment.</h2><p>We couldn’t load the latest homes. Please try again.</p><button class="button button-dark" id="retry-load" type="button">Try again <span aria-hidden="true">↻</span></button></div>
+      </section>
+      <section class="owner-callout"><p class="eyebrow light-eyebrow"><span></span> Have a place to share?</p><h2>Bring your next listing<br>to <em>Janora.</em></h2><a class="button button-light" href="/register">Create your free account <span aria-hidden="true">↗</span></a></section>
+    </main>
+    <footer class="site-footer">
+      <div><a class="wordmark footer-mark" href="/">janora<span>.</span></a><p>Homes to discover. Space to grow.</p></div>
+      <div class="footer-links"><a href="/discover">Discover homes</a><a href="/register">List a property</a><a href="/about">About Janora</a><a href="/contact">Contact</a></div>
+      <div class="social-links"><a href="https://www.linkedin.com/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">in</a><a href="https://x.com/" aria-label="X" target="_blank" rel="noopener noreferrer">𝕏</a><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer">◎</a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noopener noreferrer">f</a></div>
+      <span class="copyright">© <span class="js-year"></span> Janora Real Estate</span>
+    </footer>
+    <dialog class="inquiry-dialog" id="inquiry-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="Close enquiry form">×</button><p class="eyebrow"><span></span> A personal introduction</p><h2 id="dialog-title">Ask us about <em>this home.</em></h2><p class="dialog-property" id="dialog-property"></p>
+      <form id="inquiry-form"><input id="inquiry-property-id" name="property_id" type="hidden"><label>Your name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required></label><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Your message<textarea name="message" rows="4" minlength="10" maxlength="2000" required placeholder="What would you love to know about this home?"></textarea></label><label class="consent-label"><input name="consent_to_contact" type="checkbox" required><span>I agree to be contacted about this enquiry.</span></label><button class="button button-dark form-submit" type="submit">Send your enquiry <span aria-hidden="true">↗</span></button><p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p></form>
+    </dialog>
+    <dialog class="inquiry-dialog detail-dialog" id="property-dialog" aria-labelledby="property-dialog-title"><button class="dialog-close" type="button" data-close-property aria-label="Close property details">×</button><img class="detail-image" id="detail-image" alt=""><p class="eyebrow"><span></span><span id="detail-location"></span></p><h2 id="property-dialog-title"></h2><p id="detail-description"></p><div class="detail-facts" id="detail-facts"></div><button class="button button-dark" id="detail-enquire" type="button">Enquire about this home <span aria-hidden="true">↗</span></button></dialog>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">↑</button>
+  </body>
+</html>

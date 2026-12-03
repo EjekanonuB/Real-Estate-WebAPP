@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Join Janora as a realtor, real estate agent or landlord and manage property listings.">
+    <title>Join Janora — List your property</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/site.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="topline"><span>A thoughtful home. A simpler way to find it.</span><a href="mailto:ejekanonubenjamin@hotmail.com">Talk to our team <span aria-hidden="true">↗</span></a></div>
+    <header class="site-header"><a class="wordmark" href="/" aria-label="Janora home">janora<span>.</span></a><button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button><nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="/discover">Discover</a><a href="/about#approach">Our approach</a><a href="/about#places">Our places</a><a href="/contact">Contact</a><a href="/about">About us</a></nav><div class="header-actions"><a class="header-cta" href="/register" aria-current="page">List a property <span aria-hidden="true">↗</span></a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><span aria-hidden="true">◐</span><span class="theme-label">Dark</span></button></div></header>
+    <main class="account-page">
+      <section class="account-intro"><p class="eyebrow"><span></span> The professional marketplace</p><h1>More eyes on<br>every <em>address.</em></h1><p>Join agents, realtors and landlords sharing their listings with people looking for a place to call home.</p><div class="account-benefits"><span>✓ Publish listings</span><span>✓ Manage your portfolio</span><span>✓ Connect with home seekers</span></div></section>
+      <section class="account-card" aria-label="Create or access your account">
+        <div id="auth-panel">
+          <div class="auth-tabs" role="tablist"><button class="auth-tab is-active" id="show-register" type="button" role="tab" aria-selected="true">Create account</button><button class="auth-tab" id="show-login" type="button" role="tab" aria-selected="false">Sign in</button></div>
+          <form id="register-form" class="auth-form">
+            <p class="eyebrow"><span></span> Start your Janora account</p><h2>List with <em>confidence.</em></h2>
+            <label>Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required></label>
+            <label>Work email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Password <span class="field-hint">12 characters minimum</span><input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+            <label>I am a<select name="role" required><option value="agent">Real estate agent</option><option value="realtor">Realtor / agency</option><option value="landlord">Landlord</option></select></label>
+            <label>Business or agency <span class="field-hint">Optional</span><input name="company" maxlength="160" autocomplete="organization"></label>
+            <label>Phone <span class="field-hint">Optional</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+            <label class="consent-label"><input name="terms_accepted" type="checkbox" required><span>I agree to the platform terms and privacy notice described on the <a href="/contact#terms">contact page</a>.</span></label>
+            <button class="button button-dark form-submit" type="submit">Create your account <span aria-hidden="true">↗</span></button>
+            <p class="form-feedback" id="register-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <form id="login-form" class="auth-form" hidden>
+            <p class="eyebrow"><span></span> Welcome back</p><h2>Sign in to <em>Janora.</em></h2>
+            <label>Work email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+            <button class="button button-dark form-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+            <p class="form-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div id="dashboard-panel" hidden>
+          <div class="dashboard-heading"><div><p class="eyebrow"><span></span> Your Janora workspace</p><h2>Welcome, <em id="account-name"></em></h2><p id="account-role"></p></div><button class="text-button" id="logout-button" type="button">Sign out <span aria-hidden="true">↗</span></button></div>
+          <form id="listing-form" class="listing-form">
+            <input name="property_id" type="hidden">
+            <h3 id="listing-form-title">Add a property</h3>
+            <div class="form-grid">
+              <label class="span-two">Property title<input name="title" minlength="5" maxlength="180" required></label>
+              <label>City<input name="city" maxlength="80" required></label><label>Country<input name="country" maxlength="80" required></label>
+              <label>Neighbourhood<input name="neighborhood" maxlength="100" required></label><label>Property type<select name="property_type" required><option>Apartment</option><option>House</option><option>Penthouse</option><option>Townhouse</option><option>Villa</option><option>Other</option></select></label>
+              <label>Listing type<select name="status" required><option value="sale">For sale</option><option value="rent">For rent</option></select></label><label>Price<input name="price" type="number" min="1" step="0.01" required></label>
+              <label>Currency<select name="currency"><option>EUR</option><option>GBP</option><option>DKK</option><option>CHF</option><option>SEK</option><option>NOK</option><option>PLN</option></select></label>
+              <label>Bedrooms<input name="bedrooms" type="number" min="0" max="50" value="1" required></label><label>Bathrooms<input name="bathrooms" type="number" min="1" max="50" value="1" required></label>
+              <label>Area (m²)<input name="area_sqm" type="number" min="1" step="0.01" required></label>
+              <label class="span-two">Property photos (JPEG, PNG or WebP, max 8 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><span class="field-hint" id="image-hint">Choose a clear, representative photo.</span></label>
+              <label class="span-two">Description<textarea name="description" rows="4" minlength="20" maxlength="10000" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="button button-dark" type="submit" id="save-listing-button">Publish listing <span aria-hidden="true">↗</span></button><button class="text-button" id="cancel-edit" type="button" hidden>Cancel edit</button></div>
+            <p class="form-feedback" id="listing-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <section class="dashboard-listings"><div class="dashboard-heading"><div><p class="eyebrow"><span></span> Your portfolio</p><h3>Your listings</h3></div><span id="listing-count" class="listing-count"></span></div><div id="owner-listings" class="owner-listings" aria-live="polite"></div></section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div><a class="wordmark footer-mark" href="/">janora<span>.</span></a><p>Homes to discover. Space to grow.</p></div><div class="footer-links"><a href="/discover">Discover homes</a><a href="/register">List a property</a><a href="/about">About Janora</a><a href="/contact">Contact</a></div><div class="social-links"><a href="https://www.linkedin.com/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">in</a><a href="https://x.com/" aria-label="X" target="_blank" rel="noopener noreferrer">𝕏</a><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer">◎</a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noopener noreferrer">f</a></div><span class="copyright">© <span class="js-year"></span> Janora Real Estate</span></footer>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">↑</button>
+  </body>
+</html>
