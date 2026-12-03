@@ -58,6 +58,9 @@ function showPropertyDetails(property) {
   image.alt = property.title;
   const facts = document.querySelector("#detail-facts");
   facts.replaceChildren();
+  document.querySelector("#report-form").hidden = true;
+  document.querySelector("#report-form").reset();
+  document.querySelector("#report-feedback").textContent = "";
   [
     property.status === "rent" ? "For rent" : "For sale",
     `${property.bedrooms} bedrooms`,
@@ -248,6 +251,33 @@ function initPropertySearch() {
     document.querySelector("#property-dialog")?.close();
     if (property) openInquiry(property);
   });
+  document.querySelector("#report-toggle")?.addEventListener("click", () => {
+    const form = document.querySelector("#report-form");
+    form.hidden = !form.hidden;
+    if (!form.hidden) form.elements.reason.focus();
+  });
+  document.querySelector("#report-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const propertyId = document.querySelector("#property-dialog").dataset.propertyId;
+    const feedback = document.querySelector("#report-feedback");
+    const button = form.querySelector("button[type='submit']");
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/properties/${propertyId}/reports`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+      });
+      const result = await responseMessage(response);
+      setFeedback(feedback, result.message);
+      form.reset();
+    } catch (error) {
+      setFeedback(feedback, error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
   document.querySelector("#inquiry-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const inquiryForm = event.currentTarget;
@@ -306,6 +336,9 @@ function initAccount() {
   const listingForm = document.querySelector("#listing-form");
   const listingFeedback = document.querySelector("#listing-feedback");
   const listingGrid = document.querySelector("#owner-listings");
+  const resetRequestForm = document.querySelector("#reset-request-form");
+  const resetPasswordForm = document.querySelector("#reset-password-form");
+  const authTabs = document.querySelector(".auth-tabs");
   let editingImageUrl = "";
 
   function showDashboard(account) {
@@ -314,7 +347,21 @@ function initAccount() {
     document.querySelector("#account-name").textContent = account.full_name;
     document.querySelector("#account-role").textContent =
       `${account.role}${account.company ? ` · ${account.company}` : ""}`;
+    const planNames = { free: "Free", pro: "Pro", agency: "Agency" };
+    document.querySelector("#billing-title").textContent =
+      `${planNames[account.plan_key] || "Free"} plan`;
+    const listingAllowance = account.listing_limit === null
+      ? "Unlimited active listings"
+      : `${account.listing_limit} active listings`;
+    document.querySelector("#billing-summary").textContent =
+      `${listingAllowance} · subscription ${account.subscription_status}`;
+    document.querySelector("#manage-billing").hidden = !account.has_billing_profile;
+    document.querySelectorAll("[data-plan]").forEach((button) => {
+      button.hidden = button.dataset.plan === account.plan_key;
+    });
+    document.querySelector("#admin-panel").hidden = !account.is_admin;
     loadOwnerListings();
+    if (account.is_admin) loadModeration();
   }
 
   function showAuth() {
@@ -348,7 +395,14 @@ function initAccount() {
       state.className = "listing-state";
       state.textContent = property.publication_status;
       detail.append(state);
-      description.append(title, detail);
+      if (property.moderation_note) {
+        const note = document.createElement("p");
+        note.className = "moderation-note";
+        note.textContent = `Moderator note: ${property.moderation_note}`;
+        description.append(title, detail, note);
+      } else {
+        description.append(title, detail);
+      }
       const actions = document.createElement("div");
       actions.className = "owner-listing-actions";
       const edit = document.createElement("button");
@@ -375,6 +429,122 @@ function initAccount() {
       displayListings(properties);
     } catch (error) {
       setFeedback(listingFeedback, error.message, true);
+    }
+  }
+
+  async function loadModeration() {
+    const feedback = document.querySelector("#moderation-feedback");
+    const queue = document.querySelector("#moderation-queue");
+    const reports = document.querySelector("#moderation-reports");
+    try {
+      const [queueResponse, reportsResponse] = await Promise.all([
+        fetch("/api/admin/properties?status=pending_review"),
+        fetch("/api/admin/reports?status=open"),
+      ]);
+      const [properties, reportItems] = await Promise.all([
+        responseMessage(queueResponse),
+        responseMessage(reportsResponse),
+      ]);
+      queue.replaceChildren();
+      reports.replaceChildren();
+      if (!properties.length) {
+        const empty = document.createElement("p");
+        empty.className = "dashboard-empty";
+        empty.textContent = "No listings are waiting for review.";
+        queue.append(empty);
+      }
+      properties.forEach((property) => {
+        const item = document.createElement("article");
+        item.className = "owner-listing";
+        const title = document.createElement("h4");
+        title.textContent = property.title;
+        const detail = document.createElement("p");
+        detail.textContent = `${property.city} · ${property.status}`;
+        const actions = document.createElement("div");
+        actions.className = "moderation-actions";
+        [["approve", "Approve"], ["reject", "Reject"]].forEach(([action, label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", () => moderateListing(property, action));
+          actions.append(button);
+        });
+        item.append(title, detail, actions);
+        queue.append(item);
+      });
+      if (!reportItems.length) {
+        const empty = document.createElement("p");
+        empty.className = "dashboard-empty";
+        empty.textContent = "No open listing reports.";
+        reports.append(empty);
+      }
+      reportItems.forEach((report) => {
+        const item = document.createElement("article");
+        item.className = "owner-listing";
+        const details = document.createElement("div");
+        details.className = "report-details";
+        const title = document.createElement("h4");
+        title.textContent = report.property_title;
+        const text = document.createElement("p");
+        text.textContent = `${report.reason} · ${report.reporter_email} · ${report.details}`;
+        const actions = document.createElement("div");
+        actions.className = "moderation-actions";
+        [["resolved", "Resolve"], ["dismissed", "Dismiss"]].forEach(([status, label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", () => reviewReport(report, status));
+          actions.append(button);
+        });
+        const suspend = document.createElement("button");
+        suspend.type = "button";
+        suspend.textContent = "Suspend listing";
+        suspend.addEventListener("click", () => moderateListing(
+          { id: report.property_id, title: report.property_title },
+          "suspend",
+        ));
+        actions.append(suspend);
+        details.append(title, text);
+        item.append(details, actions);
+        reports.append(item);
+      });
+      setFeedback(feedback, "");
+    } catch (error) {
+      setFeedback(feedback, error.message, true);
+    }
+  }
+
+  async function moderateListing(property, action) {
+    const note = action === "reject" || action === "suspend"
+      ? window.prompt("Optional note for the listing owner:") || ""
+      : "";
+    try {
+      const response = await fetch(`/api/admin/properties/${property.id}/moderate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ action, note }),
+      });
+      await responseMessage(response);
+      setFeedback(document.querySelector("#moderation-feedback"), "Moderation decision saved.");
+      await loadModeration();
+      await loadOwnerListings();
+    } catch (error) {
+      setFeedback(document.querySelector("#moderation-feedback"), error.message, true);
+    }
+  }
+
+  async function reviewReport(report, status) {
+    try {
+      const response = await fetch(`/api/admin/reports/${report.id}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      await responseMessage(response);
+      setFeedback(document.querySelector("#moderation-feedback"), "Report review saved.");
+      await loadModeration();
+    } catch (error) {
+      setFeedback(document.querySelector("#moderation-feedback"), error.message, true);
     }
   }
 
@@ -427,6 +597,8 @@ function initAccount() {
   document.querySelector("#show-register").addEventListener("click", () => {
     registerForm.hidden = false;
     loginForm.hidden = true;
+    resetRequestForm.hidden = true;
+    resetPasswordForm.hidden = true;
     document.querySelector("#show-register").classList.add("is-active");
     document.querySelector("#show-login").classList.remove("is-active");
     document.querySelector("#show-register").setAttribute("aria-selected", "true");
@@ -435,6 +607,8 @@ function initAccount() {
   document.querySelector("#show-login").addEventListener("click", () => {
     registerForm.hidden = true;
     loginForm.hidden = false;
+    resetRequestForm.hidden = true;
+    resetPasswordForm.hidden = true;
     document.querySelector("#show-login").classList.add("is-active");
     document.querySelector("#show-register").classList.remove("is-active");
     document.querySelector("#show-login").setAttribute("aria-selected", "true");
@@ -450,13 +624,16 @@ function initAccount() {
     button.disabled = true;
     setFeedback(feedback, "Creating your account…");
     try {
-      const response = await fetch("/api/accounts/register", {
+      await responseMessage(await fetch("/api/accounts/register", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(data),
-      });
-      const account = await responseMessage(response);
-      showDashboard(account);
+      }));
+      setFeedback(
+        feedback,
+        "Account created. Check your email for a verification link before signing in.",
+      );
+      loginForm.elements.email.value = data.email;
     } catch (error) {
       setFeedback(feedback, error.message, true);
     } finally {
@@ -481,6 +658,71 @@ function initAccount() {
       setFeedback(feedback, error.message, true);
     } finally {
       button.disabled = false;
+    }
+  });
+
+  document.querySelector("#forgot-password").addEventListener("click", () => {
+    resetRequestForm.elements.email.value = loginForm.elements.email.value;
+    registerForm.hidden = true;
+    loginForm.hidden = true;
+    resetRequestForm.hidden = false;
+    resetPasswordForm.hidden = true;
+  });
+  document.querySelectorAll("[data-auth-back]").forEach((button) => {
+    button.addEventListener("click", () => document.querySelector("#show-login").click());
+  });
+  document.querySelector("#resend-verification").addEventListener("click", async () => {
+    const email = loginForm.elements.email.value;
+    if (!email) {
+      setFeedback(document.querySelector("#login-feedback"), "Enter your email address first.", true);
+      return;
+    }
+    try {
+      const response = await fetch("/api/accounts/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const result = await responseMessage(response);
+      setFeedback(document.querySelector("#login-feedback"), result.message);
+    } catch (error) {
+      setFeedback(document.querySelector("#login-feedback"), error.message, true);
+    }
+  });
+  resetRequestForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const feedback = document.querySelector("#reset-request-feedback");
+    try {
+      const response = await fetch("/api/accounts/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(resetRequestForm).entries())),
+      });
+      const result = await responseMessage(response);
+      setFeedback(feedback, result.message);
+    } catch (error) {
+      setFeedback(feedback, error.message, true);
+    }
+  });
+  resetPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const feedback = document.querySelector("#reset-password-feedback");
+    const values = Object.fromEntries(new FormData(resetPasswordForm).entries());
+    try {
+      const response = await fetch("/api/accounts/password-reset/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(values),
+      });
+      const result = await responseMessage(response);
+      resetPasswordForm.reset();
+      resetPasswordForm.hidden = true;
+      authTabs.hidden = false;
+      document.querySelector("#show-login").click();
+      setFeedback(document.querySelector("#login-feedback"), result.message);
+      history.replaceState(null, "", "/register");
+    } catch (error) {
+      setFeedback(feedback, error.message, true);
     }
   });
 
@@ -524,9 +766,14 @@ function initAccount() {
           body: JSON.stringify(payload),
         },
       );
-      await responseMessage(response);
+      const savedListing = await responseMessage(response);
       resetListingForm();
-      setFeedback(listingFeedback, propertyId ? "Your listing has been updated." : "Your listing is live.");
+      setFeedback(
+        listingFeedback,
+        propertyId
+          ? "Your changes were submitted for review."
+          : `Your listing is ${savedListing.publication_status === "pending_review" ? "queued for moderation" : "saved"}.`,
+      );
       await loadOwnerListings();
     } catch (error) {
       setFeedback(listingFeedback, error.message, true);
@@ -536,17 +783,87 @@ function initAccount() {
   });
 
   document.querySelector("#cancel-edit").addEventListener("click", resetListingForm);
+  document.querySelector("#refresh-moderation").addEventListener("click", loadModeration);
+  document.querySelectorAll("[data-plan]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const feedback = document.querySelector("#billing-feedback");
+      button.disabled = true;
+      setFeedback(feedback, "Opening secure checkout…");
+      try {
+        const response = await fetch("/api/billing/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ plan: button.dataset.plan }),
+        });
+        const result = await responseMessage(response);
+        window.location.assign(result.checkout_url);
+      } catch (error) {
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+  document.querySelector("#manage-billing").addEventListener("click", async () => {
+    const feedback = document.querySelector("#billing-feedback");
+    try {
+      const response = await fetch("/api/billing/portal", { method: "POST" });
+      const result = await responseMessage(response);
+      window.location.assign(result.portal_url);
+    } catch (error) {
+      setFeedback(feedback, error.message, true);
+    }
+  });
   document.querySelector("#logout-button").addEventListener("click", async () => {
     await fetch("/api/accounts/logout", { method: "POST" });
     showAuth();
   });
 
-  fetch("/api/accounts/me", { headers: { Accept: "application/json" } })
-    .then(async (response) => {
-      if (response.status === 401) return;
+  async function initializeAccount() {
+    const params = new URLSearchParams(window.location.search);
+    const verifyToken = params.get("verify");
+    const resetToken = params.get("reset");
+    const billingState = params.get("billing");
+    if (verifyToken) {
+      try {
+        const response = await fetch("/api/accounts/verify-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ token: verifyToken }),
+        });
+        const result = await responseMessage(response);
+        history.replaceState(null, "", "/register");
+        showDashboard(result.account);
+        setFeedback(document.querySelector("#billing-feedback"), "Email verified. Welcome to Janora.");
+        return;
+      } catch (error) {
+        setFeedback(document.querySelector("#account-link-feedback"), error.message, true);
+      }
+    }
+    if (resetToken) {
+      registerForm.hidden = true;
+      loginForm.hidden = true;
+      authTabs.hidden = true;
+      resetRequestForm.hidden = true;
+      resetPasswordForm.hidden = false;
+      resetPasswordForm.elements.token.value = resetToken;
+      return;
+    }
+    const response = await fetch("/api/accounts/me", { headers: { Accept: "application/json" } });
+    if (response.ok) {
       showDashboard(await responseMessage(response));
-    })
-    .catch((error) => setFeedback(document.querySelector("#register-feedback"), error.message, true));
+      if (billingState === "success") {
+        setFeedback(
+          document.querySelector("#billing-feedback"),
+          "Checkout completed. Your subscription will be available once payment confirmation is received.",
+        );
+      } else if (billingState === "cancelled") {
+        setFeedback(document.querySelector("#billing-feedback"), "Checkout was cancelled.");
+      }
+    }
+  }
+  initializeAccount().catch((error) =>
+    setFeedback(document.querySelector("#account-link-feedback"), error.message, true));
 }
 
 document.querySelectorAll(".js-year").forEach((element) => {

@@ -245,6 +245,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .detail-dialog h2 { margin: 0 0 13px; font-family: var(--serif); font-size: 38px; font-weight: 400; }
 .detail-dialog > p:not(.eyebrow) { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .detail-facts { margin: 18px 0 22px; display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 11px; }
+.report-toggle { display: block; margin-top: 16px; font-size: 10px; }
+.report-form { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+.report-form[hidden] { display: none; }
+.report-form label { display: block; margin: 0 0 12px; color: var(--muted); font-size: 10px; }
+.report-form select, .report-form textarea { width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); font: inherit; }
+.report-form textarea { resize: vertical; }
 .owner-callout { padding: 70px 20px; background: var(--green-dark); color: #fff; text-align: center; }
 .owner-callout h2 { margin: 0 0 22px; font-family: var(--serif); font-size: clamp(38px, 5vw, 58px); font-weight: 400; line-height: 1.08; }
 .owner-callout h2 em { color: #dec1a4; }
@@ -272,6 +278,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .account-benefits { display: grid; gap: 11px; color: var(--green); font-size: 11px; }
 .account-card { width: 100%; padding: 34px clamp(23px, 5vw, 56px); border: 1px solid var(--line); background: var(--paper); box-shadow: 0 16px 50px rgba(34,39,34,.06); }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.auth-help { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 15px; }
+.auth-help .text-button, .auth-back { font-size: 10px; }
+.auth-back { margin-top: 13px; }
 .auth-tab { padding: 0 0 13px; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; cursor: pointer; text-align: left; font-size: 11px; }
 .auth-tab.is-active { border-color: var(--accent); color: var(--ink); }
 .auth-form h2, .dashboard-heading h2 { margin: 0 0 21px; font-family: var(--serif); font-size: 37px; font-weight: 400; }
@@ -298,6 +307,24 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .dashboard-listings { margin-top: 38px; padding-top: 24px; border-top: 1px solid var(--line); }
 .dashboard-listings .dashboard-heading { align-items: center; }
 .dashboard-listings .dashboard-heading h3 { margin-bottom: 0; }
+.billing-panel, .admin-panel { margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--line); }
+.billing-panel h3, .admin-panel h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 25px; font-weight: 400; }
+.billing-panel .dashboard-heading > div > p:last-child { margin: 0; color: var(--muted); font-size: 10px; }
+.plan-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
+.plan-options article { padding: 13px; border: 1px solid var(--line); }
+.plan-options h4, .admin-panel > h4 { margin: 0 0 10px; font-family: var(--serif); font-size: 17px; font-weight: 400; }
+.plan-options article p { margin: 5px 0; color: var(--muted); font-size: 10px; }
+.plan-options article p:first-of-type { color: var(--ink); font-size: 16px; }
+.plan-options article p span { color: var(--muted); font-size: 9px; }
+.plan-options article .text-button { margin-top: 10px; font-size: 9px; }
+.admin-panel > h4 { margin: 24px 0 12px; }
+.moderation-note { margin-top: 5px !important; color: var(--accent) !important; }
+.owner-listing-actions { max-width: 90px; }
+.owner-listing-actions button { white-space: nowrap; }
+.moderation-actions { display: flex; flex-direction: column; gap: 6px; }
+.moderation-actions button { padding: 3px 0; border: 0; border-bottom: 1px solid var(--line); color: var(--green); background: transparent; cursor: pointer; font-size: 9px; }
+.report-details { overflow-wrap: anywhere; }
+.billing-panel [hidden], .admin-panel[hidden] { display: none; }
 .listing-count { color: var(--muted); font-size: 10px; }
 .owner-listings { display: grid; gap: 13px; }
 .owner-listing { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 13px; padding: 10px; border: 1px solid var(--line); }
@@ -377,6 +404,8 @@ html[data-theme="dark"] .favorite-button, html[data-theme="dark"] .card-badge { 
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-two { grid-column: auto; }
   .owner-listing { grid-template-columns: 61px 1fr auto; gap: 9px; }
+  .plan-options { grid-template-columns: 1fr; }
+  .owner-listing-actions { max-width: 76px; }
   .owner-listing img { width: 61px; height: 57px; }
   .owner-listing h4 { font-size: 14px; }
   .owner-listing-actions button { font-size: 8px; }

@@ -7,3 +7,5 @@ email-validator>=2.2,<3.0
 argon2-cffi>=23.1,<26
 itsdangerous>=2.1,<3.0
 python-multipart>=0.0.9,<1.0
+stripe>=12,<14
+python-dotenv>=1.0,<2.0

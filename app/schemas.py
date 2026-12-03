@@ -38,6 +38,51 @@ class AccountResponse(BaseModel):
     role: str
     company: str | None
     phone: str | None
+    email_verified: bool
+    plan_key: str
+    subscription_status: str
+    listing_limit: int | None
+    has_billing_profile: bool
+    is_admin: bool = False
+
+
+class TokenRequest(BaseModel):
+    token: str = Field(min_length=32, max_length=256)
+
+
+class EmailRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetComplete(BaseModel):
+    token: str = Field(min_length=32, max_length=256)
+    password: str = Field(min_length=12, max_length=128)
+
+
+class BillingPlanRequest(BaseModel):
+    plan: Literal["pro", "agency"]
+
+
+class ListingReportCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reason: Literal[
+        "misleading",
+        "duplicate",
+        "fraudulent",
+        "inappropriate",
+        "other",
+    ]
+    details: str = Field(min_length=10, max_length=2000)
+
+
+class ModerationAction(BaseModel):
+    action: Literal["approve", "reject", "suspend"]
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class ReportReview(BaseModel):
+    status: Literal["resolved", "dismissed"]
 
 
 class InquiryCreate(BaseModel):
@@ -68,6 +113,10 @@ class PropertyResponse(BaseModel):
     image_url: str
     description: str
     featured: bool
+
+
+class ManagedPropertyResponse(PropertyResponse):
+    moderation_note: str | None
 
 
 class PropertyInput(BaseModel):

@@ -35,10 +35,27 @@
             <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
             <button class="button button-dark form-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
             <p class="form-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+            <div class="auth-help"><button class="text-button" id="forgot-password" type="button">Forgot your password?</button><button class="text-button" id="resend-verification" type="button">Resend verification email</button></div>
+          </form>
+          <p class="form-feedback" id="account-link-feedback" role="status" aria-live="polite"></p>
+          <form id="reset-request-form" class="auth-form" hidden>
+            <p class="eyebrow"><span></span> Account recovery</p><h2>Reset your <em>password.</em></h2>
+            <label>Work email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <button class="button button-dark form-submit" type="submit">Send reset link <span aria-hidden="true">↗</span></button>
+            <button class="text-button auth-back" type="button" data-auth-back>Back to sign in</button>
+            <p class="form-feedback" id="reset-request-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <form id="reset-password-form" class="auth-form" hidden>
+            <p class="eyebrow"><span></span> Account recovery</p><h2>Choose a new <em>password.</em></h2>
+            <input name="token" type="hidden">
+            <label>New password <span class="field-hint">12 characters minimum</span><input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+            <button class="button button-dark form-submit" type="submit">Update password <span aria-hidden="true">↗</span></button>
+            <p class="form-feedback" id="reset-password-feedback" role="status" aria-live="polite"></p>
           </form>
         </div>
         <div id="dashboard-panel" hidden>
           <div class="dashboard-heading"><div><p class="eyebrow"><span></span> Your Janora workspace</p><h2>Welcome, <em id="account-name"></em></h2><p id="account-role"></p></div><button class="text-button" id="logout-button" type="button">Sign out <span aria-hidden="true">↗</span></button></div>
+          <section class="billing-panel" aria-labelledby="billing-title"><div class="dashboard-heading"><div><p class="eyebrow"><span></span> Your subscription</p><h3 id="billing-title">Free plan</h3><p id="billing-summary"></p></div><button class="text-button" id="manage-billing" type="button" hidden>Manage billing ↗</button></div><div class="plan-options"><article><h4>Free</h4><p>€0 <span>/ month</span></p><p>3 active listings</p></article><article><h4>Pro</h4><p>€29 <span>/ month</span></p><p>25 active listings</p><button class="text-button" type="button" data-plan="pro">Choose Pro ↗</button></article><article><h4>Agency</h4><p>€79 <span>/ month</span></p><p>Unlimited active listings</p><button class="text-button" type="button" data-plan="agency">Choose Agency ↗</button></article></div><p class="form-feedback" id="billing-feedback" role="status" aria-live="polite"></p></section>
           <form id="listing-form" class="listing-form">
             <input name="property_id" type="hidden">
             <h3 id="listing-form-title">Add a property</h3>
@@ -57,6 +74,7 @@
             <p class="form-feedback" id="listing-feedback" role="status" aria-live="polite"></p>
           </form>
           <section class="dashboard-listings"><div class="dashboard-heading"><div><p class="eyebrow"><span></span> Your portfolio</p><h3>Your listings</h3></div><span id="listing-count" class="listing-count"></span></div><div id="owner-listings" class="owner-listings" aria-live="polite"></div></section>
+          <section id="admin-panel" class="admin-panel" hidden><div class="dashboard-heading"><div><p class="eyebrow"><span></span> Platform operations</p><h3>Moderation</h3></div><button class="text-button" id="refresh-moderation" type="button">Refresh queue ↻</button></div><h4>Listings awaiting review</h4><div id="moderation-queue" class="owner-listings"></div><h4>Open reports</h4><div id="moderation-reports" class="owner-listings"></div><p class="form-feedback" id="moderation-feedback" role="status" aria-live="polite"></p></section>
         </div>
       </section>
     </main>

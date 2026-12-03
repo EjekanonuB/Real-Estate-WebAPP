@@ -22,11 +22,24 @@ class Account(Base):
     company = Column(String(160), nullable=True)
     phone = Column(String(40), nullable=True)
     terms_accepted_at = Column(DateTime(timezone=True), nullable=False)
+    email_verified = Column(Boolean, nullable=False, default=False, server_default="false")
+    session_version = Column(Integer, nullable=False, default=0, server_default="0")
+    plan_key = Column(String(20), nullable=False, default="free", server_default="free")
+    subscription_status = Column(
+        String(30), nullable=False, default="inactive", server_default="inactive"
+    )
+    stripe_customer_id = Column(String(120), nullable=True, unique=True)
+    stripe_subscription_id = Column(String(120), nullable=True, unique=True)
     created_at = Column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    properties = relationship("Property", back_populates="owner")
+    properties = relationship(
+        "Property", back_populates="owner", foreign_keys="Property.owner_id"
+    )
+    email_tokens = relationship(
+        "AccountToken", back_populates="account", cascade="all, delete-orphan"
+    )
 
 
 class Property(Base):
@@ -37,7 +50,8 @@ class Property(Base):
         CheckConstraint("area_sqm > 0", name="ck_properties_area_positive"),
         CheckConstraint("status IN ('sale', 'rent')", name="ck_properties_status"),
         CheckConstraint(
-            "publication_status IN ('draft', 'published', 'archived')",
+            "publication_status IN ('draft', 'pending_review', 'published', "
+            "'rejected', 'archived', 'suspended')",
             name="ck_properties_publication_status",
         ),
         Index("ix_properties_status_price", "status", "price"),
@@ -65,12 +79,88 @@ class Property(Base):
     image_url = Column(String(500), nullable=False)
     description = Column(Text, nullable=False)
     featured = Column(Boolean, nullable=False, default=False)
+    moderation_note = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    owner = relationship("Account", back_populates="properties")
+    owner = relationship(
+        "Account", back_populates="properties", foreign_keys=[owner_id]
+    )
     inquiries = relationship("Inquiry", back_populates="property")
+    reports = relationship("ListingReport", back_populates="property")
+
+
+class AccountToken(Base):
+    __tablename__ = "account_tokens"
+    __table_args__ = (
+        CheckConstraint(
+            "purpose IN ('verify_email', 'reset_password')",
+            name="ck_account_tokens_purpose",
+        ),
+        Index("ix_account_tokens_account_purpose", "account_id", "purpose"),
+        Index("ix_account_tokens_expires_at", "expires_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    account_id = Column(
+        Integer, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    token_hash = Column(String(64), nullable=False, unique=True)
+    purpose = Column(String(20), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    account = relationship("Account", back_populates="email_tokens")
+
+
+class ListingReport(Base):
+    __tablename__ = "listing_reports"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('open', 'resolved', 'dismissed')",
+            name="ck_listing_reports_status",
+        ),
+        UniqueConstraint(
+            "property_id", "reporter_id", name="uq_listing_reports_property_reporter"
+        ),
+        Index("ix_listing_reports_status_created", "status", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    property_id = Column(
+        Integer, ForeignKey("properties.id", ondelete="CASCADE"), nullable=False
+    )
+    reporter_id = Column(
+        Integer, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    reason = Column(String(40), nullable=False)
+    details = Column(Text, nullable=False)
+    status = Column(String(20), nullable=False, default="open", server_default="open")
+    reviewer_id = Column(Integer, ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    property = relationship("Property", back_populates="reports")
+    reporter = relationship("Account", foreign_keys=[reporter_id])
+    reviewer = relationship("Account", foreign_keys=[reviewer_id])
+
+
+class BillingWebhookEvent(Base):
+    __tablename__ = "billing_webhook_events"
+
+    event_id = Column(String(120), primary_key=True)
+    event_type = Column(String(120), nullable=False)
+    processed_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
 
 Index("ix_properties_status_city", Property.status, func.lower(Property.city))
