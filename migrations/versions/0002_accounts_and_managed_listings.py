@@ -62,6 +62,16 @@ def upgrade():
         )
         batch_op.create_index("ix_properties_owner", ["owner_id"])
         batch_op.create_index("ix_properties_publication_status", ["publication_status"])
+    op.create_index(
+        "ix_properties_status_city",
+        "properties",
+        ["status", sa.text("lower(city)")],
+    )
+    op.create_index(
+        "ix_properties_status_type",
+        "properties",
+        ["status", sa.text("lower(property_type)")],
+    )
 
 
 def downgrade():
