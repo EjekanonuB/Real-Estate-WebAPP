@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f7f3">
+    <meta name="description" content="Discover exceptional homes and considered property advice across Europe with Velora.">
+    <title>Velora — A more considered way home</title>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="topline">
+      <span>Independent perspective. Exceptional European homes.</span>
+      <a href="mailto:hello@velora.eu">Speak with our team <span aria-hidden="true">↗</span></a>
+    </div>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Velora home">velora<span>.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#collection">Discover</a>
+        <a href="#about">Our approach</a>
+        <a href="#places">Our places</a>
+      </nav>
+      <a class="header-cta" href="mailto:hello@velora.eu">Talk to an advisor <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-image" role="img" aria-label="A sunlit, contemporary European home">
+          <div class="hero-shade"></div>
+        </div>
+        <div class="hero-content">
+          <p class="eyebrow light-eyebrow"><span></span> A different perspective on property</p>
+          <h1 id="hero-title">Find a place<br>that feels like <em>you.</em></h1>
+          <p class="hero-copy">Exceptional homes, thoughtfully found. Explore a more personal approach to living well across Europe.</p>
+          <a class="button button-light" href="#collection">Explore our collection <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-caption"><span>01 / 04</span><span>Casa Brisa · Barcelona</span></div>
+        <div class="hero-note"><span class="note-mark">V.</span><span>Considered homes.<br>Considered living.</span></div>
+      </section>
+
+      <section class="search-wrap" aria-label="Find a property">
+        <form class="search-panel" id="search-form">
+          <label class="search-field">
+            <span class="field-label">I’m looking in</span>
+            <span class="select-wrap">
+              <select id="city-filter" aria-label="Choose a city">
+                <option value="">All European cities</option>
+                <option>Amsterdam</option>
+                <option>Barcelona</option>
+                <option>Berlin</option>
+                <option>Copenhagen</option>
+                <option>Lisbon</option>
+                <option>Paris</option>
+              </select>
+            </span>
+          </label>
+          <span class="search-divider" aria-hidden="true"></span>
+          <label class="search-field">
+            <span class="field-label">The kind of place</span>
+            <span class="select-wrap">
+              <select id="type-filter" aria-label="Choose a property type">
+                <option value="">Any property type</option>
+                <option>Apartment</option>
+                <option>Penthouse</option>
+                <option>Townhouse</option>
+              </select>
+            </span>
+          </label>
+          <button class="button button-dark search-button" type="submit"><span>Find a home</span><span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+
+      <section class="collection section-shell" id="collection" aria-labelledby="collection-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> The Velora collection</p>
+            <h2 id="collection-title">Places with a <em>point of view.</em></h2>
+          </div>
+          <p class="section-intro">Not just beautiful addresses. Homes with a story, a soul, and a sense of belonging.</p>
+        </div>
+        <div class="collection-toolbar">
+          <p id="results-count" aria-live="polite">Finding thoughtful places…</p>
+          <button class="text-button" id="clear-filters" type="button" hidden>Clear filters <span aria-hidden="true">×</span></button>
+        </div>
+        <div class="property-grid" id="property-grid" aria-live="polite" aria-busy="true">
+          <div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div>
+        </div>
+        <div class="empty-state" id="empty-state" hidden>
+          <p class="eyebrow"><span></span> A little too specific?</p>
+          <h3>No homes found for this search.</h3>
+          <p>Try another city or property type, and we’ll find the right perspective.</p>
+          <button class="text-button" id="empty-reset" type="button">View every home <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="error-state" id="error-state" hidden role="alert">
+          <h3>Our collection is taking a moment.</h3>
+          <p>We couldn’t load the latest homes. Please try again in a moment.</p>
+          <button class="button button-dark" id="retry-load" type="button">Try again <span aria-hidden="true">↻</span></button>
+        </div>
+      </section>
+
+      <section class="manifesto" id="about">
+        <div class="manifesto-image" role="img" aria-label="Quiet, natural textures in a thoughtfully designed home"></div>
+        <div class="manifesto-copy">
+          <p class="eyebrow light-eyebrow"><span></span> More than a transaction</p>
+          <h2>Good places change<br>how life <em>feels.</em></h2>
+          <p>Finding the right home is personal. So is the way we work. We pair local knowledge with a considered, one-to-one service — from the first conversation to the moment you turn the key.</p>
+          <a class="button button-outline" href="mailto:hello@velora.eu">Get to know us <span aria-hidden="true">↗</span></a>
+          <span class="manifesto-index">02 — THE VELORA WAY</span>
+        </div>
+      </section>
+
+      <section class="places section-shell" id="places">
+        <div class="places-heading">
+          <div>
+            <p class="eyebrow"><span></span> A local point of view</p>
+            <h2>Europe, <em>closer.</em></h2>
+          </div>
+          <p>Different cities. Distinct ways of living.<br>One thoughtful team, wherever you’re headed.</p>
+        </div>
+        <div class="city-list">
+          <a href="#collection" data-city="Amsterdam"><span class="city-number">01</span><span>Amsterdam</span><span class="city-country">Netherlands</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+          <a href="#collection" data-city="Barcelona"><span class="city-number">02</span><span>Barcelona</span><span class="city-country">Spain</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+          <a href="#collection" data-city="Copenhagen"><span class="city-number">03</span><span>Copenhagen</span><span class="city-country">Denmark</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+          <a href="#collection" data-city="Lisbon"><span class="city-number">04</span><span>Lisbon</span><span class="city-country">Portugal</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+          <a href="#collection" data-city="Paris"><span class="city-number">05</span><span>Paris</span><span class="city-country">France</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+          <a href="#collection" data-city="Berlin"><span class="city-number">06</span><span>Berlin</span><span class="city-country">Germany</span><span class="city-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="closing">
+        <p class="eyebrow light-eyebrow"><span></span> The next chapter starts somewhere</p>
+        <h2>Let’s find <em>your place.</em></h2>
+        <a class="button button-light" href="mailto:hello@velora.eu">Start a conversation <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark footer-mark" href="/" aria-label="Velora home">velora<span>.</span></a>
+      <p>Thoughtful homes, across Europe.<br>Made for the life you want to live.</p>
+      <div class="footer-links"><a href="mailto:hello@velora.eu">Contact</a><a href="#about">Our approach</a><a href="mailto:privacy@velora.eu?subject=Privacy%20enquiry">Privacy</a></div>
+      <span class="copyright">© <span id="year"></span> Velora Real Estate</span>
+    </footer>
+
+    <dialog class="inquiry-dialog" id="inquiry-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="Close enquiry form">×</button>
+      <p class="eyebrow"><span></span> A personal introduction</p>
+      <h2 id="dialog-title">Tell us what <em>you’re looking for.</em></h2>
+      <p class="dialog-property" id="dialog-property"></p>
+      <form id="inquiry-form">
+        <input id="inquiry-property-id" name="property_id" type="hidden">
+        <label>Your name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>A note for our team<textarea name="message" rows="4" minlength="10" maxlength="2000" required placeholder="What would you love to know about this home?"></textarea></label>
+        <label class="consent-label"><input name="consent_to_contact" type="checkbox" required><span>I agree to be contacted about this enquiry. Your details will only be used to respond to you.</span></label>
+        <button class="button button-dark form-submit" type="submit">Send your enquiry <span aria-hidden="true">↗</span></button>
+        <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+  </body>
+</html>
